@@ -1,0 +1,83 @@
+minimum_prek_version: "0.4.14"
+default_install_hook_types: [pre-commit, pre-push, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+        types: [file]
+        files: '(\.json$|^flake\.lock$)'
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+      - id: require-filename-pattern
+        name: Markdown filename convention
+        files: '\.md$'
+        args:
+          - '(^|/)(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z0-9]+(?:_[A-Z0-9]+)*)\.md$'
+      - id: require-pattern
+        name: commit subject
+        stages: [commit-msg]
+        args:
+          - --multiline
+          - '\A(Merge [^\r\n]+|(feat|fix|docs|refactor|test|build|ci|chore|revert)(\([a-z0-9-]+\))?: [^\s\r\n](?:[^\r\n]*[^.\s\r\n])?)(?:\r?\n|\z)'
+      - id: check-commit-trailers
+        name: no agent commit trailers
+        stages: [commit-msg]
+        args:
+          - --deny
+          - 'Co-Authored-By=(?i).*\b(claude|anthropic|openai|codex|chatgpt|gpt-\d|gemini|antigravity|cursor|copilot|deepseek|qwen|pi-agent|agent|noreply@anthropic\.com)\b'
+          - --deny
+          - 'Assisted-By=(?i).*\b(claude|anthropic|openai|codex|chatgpt|gpt-\d|gemini|antigravity|cursor|copilot|deepseek|qwen|pi|agent)\b'
+          - --deny
+          - 'Generated-By=(?i).*'
+      - id: deny-pattern
+        name: no agent attribution lines
+        stages: [commit-msg]
+        args:
+          - --ignore-case
+          - '(🤖\s*generated with|\bgenerated with \[?(claude|codex|chatgpt|gemini|antigravity|cursor|copilot|pi)\b)'
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        args:
+          - -shellcheck=
+          - -pyflakes=
+
+  - repo: local
+    hooks:
+      - id: gofmt
+        name: gofmt
+        entry: sh -c '"$(go env GOROOT)/bin/gofmt" -w "$@"' --
+        language: system
+        types: [go]
+        exclude: ^vendor/
+      - id: go-mod-tidy
+        name: go mod tidy
+        entry: go mod tidy -diff
+        language: system
+        pass_filenames: false
+        files: '(\.go$|^go\.(mod|sum)$)'
+        stages: [pre-push]
+      - id: go-vet
+        name: go vet
+        entry: go vet -mod=readonly ./...
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: go-test
+        name: go test
+        entry: go test -mod=readonly ./...
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
