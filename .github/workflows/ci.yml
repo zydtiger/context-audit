@@ -42,12 +42,12 @@ jobs:
       - name: Run commit hooks
         uses: j178/prek-action@4e14d07f9231acabce116ccfca13b13dd9755ece # v3.0.0
         with:
-          prek-version: "0.4.x"
+          prek-version: "0.6.x"
 
       - name: Run push-stage hooks
         uses: j178/prek-action@4e14d07f9231acabce116ccfca13b13dd9755ece # v3.0.0
         with:
-          prek-version: "0.4.x"
+          prek-version: "0.6.x"
           extra-args: --all-files --hook-stage pre-push
 
       - name: Build binary and smoke test
